@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel route planner API</title>
+  <style>
+    body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2433; background: #f6f8fb; }
+    main { max-width: 720px; margin: 48px auto; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #e3e7ee; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { color: #5d6779; margin: 0 0 14px; }
+    form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+    input { padding: 9px 10px; border: 1px solid #e3e7ee; border-radius: 6px; font: inherit; }
+    button { padding: 9px 16px; border: 0; border-radius: 6px; background: #2457d6; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    code, pre { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre { background: #f6f8fb; padding: 12px; border-radius: 8px; overflow-x: auto; margin: 0 0 10px; }
+    a { color: #2457d6; }
+    ul { padding-left: 18px; margin: 0; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <h1>Fuel route planner</h1>
+    <p>Cost-effective fuel stops for a drive between two US locations: 500-mile range, 10 mpg.</p>
+    <form action="{% url 'route-map' %}" method="get">
+      <input name="start" placeholder="Start, e.g. New York, NY" required>
+      <input name="finish" placeholder="Finish, e.g. Los Angeles, CA" required>
+      <button type="submit">Show map</button>
+    </form>
+  </div>
+  <div class="card">
+    <h1>API</h1>
+    <pre>GET  {% url 'route-plan' %}?start=New York, NY&amp;finish=Los Angeles, CA
+POST {% url 'route-plan' %}  {"start": "New York, NY", "finish": "Los Angeles, CA"}
+GET  {% url 'route-map' %}?start=...&amp;finish=...    (HTML map)</pre>
+    <p>Locations can be <code>City, ST</code>, a street address, a ZIP code or <code>lat,lon</code>.
+      Optional: <code>stop_penalty</code> (dollars per stop, default 15; <code>0</code> counts only the detour
+      fuel), <code>include_geometry</code>, <code>include_candidates</code>.</p>
+    <ul>
+      <li><a href="{% url 'route-plan' %}?start=New%20York%2C%20NY&amp;finish=Los%20Angeles%2C%20CA">New York → Los Angeles (JSON)</a></li>
+      <li><a href="{% url 'route-map' %}?start=Seattle%2C%20WA&amp;finish=Miami%2C%20FL">Seattle → Miami (map)</a></li>
+      <li><a href="{% url 'route-map' %}?start=Chicago%2C%20IL&amp;finish=Houston%2C%20TX">Chicago → Houston (map)</a></li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

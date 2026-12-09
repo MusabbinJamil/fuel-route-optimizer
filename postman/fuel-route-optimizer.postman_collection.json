@@ -1,0 +1,146 @@
+{
+  "info": {
+    "name": "Fuel Route Optimizer",
+    "description": "Cheapest fuel stops between two US locations (500 mi range, 10 mpg). Set base_url to the running server.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base_url", "value": "http://127.0.0.1:8000" }],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (pm.response.headers.get('Content-Type', '').includes('application/json') && pm.response.code === 200) {",
+          "  const body = pm.response.json();",
+          "  pm.test('has a total fuel cost', () => pm.expect(body.summary.total_fuel_cost).to.be.above(0));",
+          "  pm.test('at most one routing call', () => pm.expect(body.meta.external_api_calls.routing).to.be.at.most(1));",
+          "  pm.test('no leg longer than the 500 mile range', () => {",
+          "    const marks = [0, ...body.fuel_stops.map(s => s.miles_from_start), body.summary.distance_miles];",
+          "    for (let i = 1; i < marks.length; i++) pm.expect(marks[i] - marks[i - 1]).to.be.at.most(500.5);",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. New York, NY to Los Angeles, CA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=New York, NY&finish=Los Angeles, CA",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", ""],
+          "query": [
+            { "key": "start", "value": "New York, NY" },
+            { "key": "finish", "value": "Los Angeles, CA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. POST: Chicago, IL to Houston, TX (no geometry)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Houston, TX\",\n  \"include_geometry\": false\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/v1/route/", "host": ["{{base_url}}"], "path": ["api", "v1", "route", ""] }
+      }
+    },
+    {
+      "name": "3. Coordinates: Seattle to Miami",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=47.6062,-122.3321&finish=25.7617,-80.1918&include_geometry=false",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", ""],
+          "query": [
+            { "key": "start", "value": "47.6062,-122.3321" },
+            { "key": "finish", "value": "25.7617,-80.1918" },
+            { "key": "include_geometry", "value": "false" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Street addresses (geocoded)",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=1600 Pennsylvania Avenue NW, Washington, DC&finish=Space Needle, Seattle&include_geometry=false",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", ""],
+          "query": [
+            { "key": "start", "value": "1600 Pennsylvania Avenue NW, Washington, DC" },
+            { "key": "finish", "value": "Space Needle, Seattle" },
+            { "key": "include_geometry", "value": "false" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Short trip under 500 miles: Dallas to Austin",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Dallas, TX&finish=Austin, TX&include_geometry=false",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", ""],
+          "query": [
+            { "key": "start", "value": "Dallas, TX" },
+            { "key": "finish", "value": "Austin, TX" },
+            { "key": "include_geometry", "value": "false" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Map (HTML): New York to Los Angeles",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/map/?start=New York, NY&finish=Los Angeles, CA",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", "map", ""],
+          "query": [
+            { "key": "start", "value": "New York, NY" },
+            { "key": "finish", "value": "Los Angeles, CA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Error: start outside the USA",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=51.5074,-0.1278&finish=Boston, MA",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", ""],
+          "query": [
+            { "key": "start", "value": "51.5074,-0.1278" },
+            { "key": "finish", "value": "Boston, MA" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Error: missing finish",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/api/v1/route/?start=Denver, CO",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "route", ""],
+          "query": [{ "key": "start", "value": "Denver, CO" }]
+        }
+      }
+    }
+  ]
+}
